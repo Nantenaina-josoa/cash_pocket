@@ -5,3 +5,7 @@ out/
 !.env.example
 .DS_Store
 npm-debug.log*
+
+# Installateurs distribués uniquement via GitHub Releases
+/public/downloads/
+/release-assets/

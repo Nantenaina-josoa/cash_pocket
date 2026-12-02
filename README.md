@@ -8,11 +8,11 @@ Le catalogue interroge l'API publique GitHub au chargement et affiche les instal
 
 Le dépôt de publication est défini par `releaseRepository` dans `src/data/site.json` : `Nantenaina-josoa/cash_pocket` par défaut. Un dépôt de releases séparé peut être utilisé ultérieurement, à condition d'être public.
 
-### Première migration
+### Migration terminée
 
-Dans Actions → **Migrer les installateurs vers GitHub Releases**, lancer le workflow sur main si nécessaire. Il récupère les anciens binaires Git LFS, contrôle leurs tailles, identifie les ABI Android, vérifie les signatures APK et publie la version v2.9.1 sans écraser une release existante. Une vérification de signature ne remplace pas le test d'installation ni la vérification du certificat de production. En cas d'échec, consulter le journal, puis publier manuellement uniquement les installateurs vérifiés.
+La version v2.9.1 a été publiée sur GitHub Releases. Les six assets ont été comparés aux tailles et SHA-256 du catalogue local précédent : correspondance exacte. Les anciens binaires et les pointeurs Git LFS ont été retirés de la branche main, sans réécriture de l'historique. Le dépôt source privé reste inchangé.
 
-Les anciens fichiers restent temporairement dans Git pour permettre la migration. Le script postbuild les exclut du dossier out déployé. Une fois les assets de la release vérifiés, supprimer les anciens fichiers de public/downloads dans un commit séparé ; ne pas réécrire l'historique sans décision explicite.
+La version Android actuellement publiée contient uniquement ARM64. Une version ARMv7 signée et testée doit être compilée avant d'être ajoutée à cette release. Ne pas confondre vérification de signature et certificat de production.
 
 ### Nouvelles versions
 
@@ -36,7 +36,7 @@ npm run build
 npm run preview
 ```
 
-Le build génère les métadonnées de galerie et exporte out. Le postbuild retire les anciens installateurs locaux. Netlify : branche main, commande npm run build, sortie out. Aucun Git LFS n'est nécessaire au déploiement du site. Les captures restent dans public/screenshots/{desktop,tablet,android}. Les pages et les textes sont dans src/app et src/components ; la configuration d'assistance est dans src/data/site.json.
+Le build génère les métadonnées de galerie et exporte out. Le postbuild empêche toute distribution accidentelle de fichiers locaux dans out/downloads. Netlify : branche main, commande npm run build, sortie out. Aucun Git LFS n'est nécessaire au déploiement du site. Les captures restent dans public/screenshots/{desktop,tablet,android}. Les pages et les textes sont dans src/app et src/components ; la configuration d'assistance est dans src/data/site.json.
 
 ## Vérifications
 
