@@ -1,0 +1,34 @@
+{
+  "name": "cashpocket-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "node scripts/prepare.mjs && next dev",
+    "build": "node scripts/prepare.mjs && next build",
+    "prepare:site": "node scripts/prepare.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "node --test tests/platform.test.mjs tests/prepare.test.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/app/**/*.{js,jsx,mjs,css}\" \"src/components/**/*.{js,jsx,mjs}\" \"src/lib/**/*.{js,mjs}\" src/data/site.json \"scripts/**/*.{js,mjs}\" \"tests/**/*.{js,mjs}\" \"*.mjs\" \"*.json\"",
+    "format:check": "prettier --check \"src/app/**/*.{js,jsx,mjs,css}\" \"src/components/**/*.{js,jsx,mjs}\" \"src/lib/**/*.{js,mjs}\" src/data/site.json \"scripts/**/*.{js,mjs}\" \"tests/**/*.{js,mjs}\" \"*.mjs\" \"*.json\""
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "motion": "^12.0.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "postcss": "^8.5.0",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.1.0"
+  }
+}
