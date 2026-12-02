@@ -11,7 +11,7 @@ const requirements = {
     system: "Windows 10 / 11",
     ram: "8 Go",
     storage: "1 Go",
-    details: "Minimum conseillé : 4 Go de RAM et 500 Mo libres. Les installateurs actuels sont x64.",
+    details: "Minimum conseillé : 4 Go de RAM et 500 Mo libres. Choisissez x86 (32 bits), x64 ou ARM64 selon votre système et les fichiers disponibles.",
   },
   macos: {
     system: "macOS 14+",
@@ -23,7 +23,7 @@ const requirements = {
     system: "Ubuntu 24.04 LTS",
     ram: "4 Go",
     storage: "1 Go",
-    details: "Minimum conseillé : Ubuntu 22.04 ou Debian 12, 2 Go de RAM et 500 Mo libres. Choisissez DEB ou RPM selon votre distribution.",
+    details: "Minimum conseillé : Ubuntu 22.04 ou Debian 12, 2 Go de RAM et 500 Mo libres. Choisissez DEB, RPM ou AppImage selon votre distribution et votre architecture.",
   },
   android: {
     system: "Android 10+",
@@ -81,21 +81,49 @@ function fileArchitecture(file) {
   return architectureLabels[file.architecture] || file.architecture;
 }
 
-function AndroidChoices({ files }) {
+const architectureChoices = {
+  android: [
+    ["arm64-v8a", "ARM 64 bits", "Smartphones récents"],
+    ["armeabi-v7a", "ARM 32 bits", "Système Android 32 bits"],
+    ["x86_64", "Intel 64 bits", "Appareils et émulateurs x86_64"],
+    ["x86", "Intel 32 bits", "Appareils et émulateurs x86"],
+  ],
+  windows: [
+    ["x64", "x64 · 64 bits", "PC Intel / AMD 64 bits"],
+    ["x86", "x86 · 32 bits", "Windows 32 bits"],
+    ["ARM64", "ARM64 · 64 bits", "PC Windows sur ARM"],
+  ],
+  linux: [
+    ["x64", "x64 · 64 bits", "PC Intel / AMD"],
+    ["x86", "x86 · 32 bits", "Linux i386 / i686"],
+    ["ARM64", "ARM64 · 64 bits", "Linux AArch64"],
+    ["ARMv7", "ARM 32 bits", "Linux armhf"],
+  ],
+  macos: [
+    ["x64", "Intel · 64 bits", "Mac Intel"],
+    ["ARM64", "Apple Silicon · 64 bits", "Mac série M"],
+    ["Universal", "Universal", "Mac Intel et Apple Silicon"],
+  ],
+};
+
+function ArchitectureChoices({ platform, files, loading, error }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
-      {[
-        ["arm64-v8a", "ARM 64 bits", "La majorité des smartphones récents"],
-        ["armeabi-v7a", "ARM 32 bits", "Appareils avec Android 32 bits"],
-      ].map(([abi, title, description]) => {
-        const available = files.some((f) => f.abis?.includes(abi));
+      {architectureChoices[platform].map(([abi, title, description]) => {
+        const available = files.some((f) =>
+          platform === "android"
+            ? f.abis?.includes(abi)
+            : f.architecture === abi ||
+              (platform === "macos" && f.architecture === "Universal" &&
+                (abi === "x64" || abi === "ARM64")),
+        );
         return (
           <div key={abi} className="rounded-xl border border-current/10 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong>{title}</strong>
               <span className="badge">
                 <span className={available ? "status-dot" : "status-dot pending"} />
-                {available ? "Disponible" : "Non annoncé"}
+                {loading ? "Chargement…" : error ? "À vérifier" : available ? "Disponible" : "Non publié"}
               </span>
             </div>
             <p className="muted text-xs mt-1">{description}</p>
@@ -103,7 +131,7 @@ function AndroidChoices({ files }) {
         );
       })}
       <p className="muted text-xs sm:col-span-2">
-        Architecture annoncée par le nom du fichier publié. Choisissez selon le système de votre téléphone, pas seulement son processeur ou sa version Android.
+        Architectures indiquées par les noms des installateurs publiés. Vérifiez la compatibilité avec votre système.
       </p>
     </div>
   );
@@ -260,7 +288,7 @@ export default function DownloadList() {
                 )}
               </div>
               <SystemRequirements platform={p.id} />
-              {p.id === "android" && <AndroidChoices files={all} />}
+              <ArchitectureChoices platform={p.id} files={all} loading={catalog.loading} error={catalog.error} />
               {files.length ? (
                 files.map((f) => <FileRow key={f.url} file={f} />)
               ) : (

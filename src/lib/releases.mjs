@@ -14,6 +14,7 @@ export function parseRelease(release, repo) {
   const prefix = `/${repo}/releases/download/`.toLowerCase();
   for (const a of release.assets) {
     if (typeof a.name !== "string" || !Number.isSafeInteger(a.size) || a.size <= 1024 || a.state !== "uploaded") continue;
+    if (/(^|[._-])debug([._-]|$)/i.test(a.name)) continue;
     const format = a.name.split(".").pop().toLowerCase();
     const platform = platforms.find((p) => p.extensions.includes(format));
     if (!platform) continue;

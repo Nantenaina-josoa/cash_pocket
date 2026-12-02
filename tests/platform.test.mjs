@@ -18,6 +18,10 @@ test("Architecture sans supposition", () => {
   assert.equal(detectArchitecture("CashPocket-aarch64.deb"), "ARM64");
   assert.equal(detectArchitecture("CashPocket-x86_64.rpm"), "x64");
   assert.equal(detectArchitecture("CashPocket-i686.exe"), "x86");
+  assert.equal(detectArchitecture("CashPocket-armhf.deb"), "ARMv7");
+  assert.equal(detectArchitecture("CashPocket-arm32.deb"), "ARMv7");
+  assert.equal(detectArchitecture("CashPocket-arm64-setup.exe"), "ARM64");
+  assert.equal(detectArchitecture("CashPocket-i386.deb"), "x86");
   assert.equal(detectArchitecture("CashPocket-universal.apk"), "Universal");
   assert.equal(detectArchitecture("CashPocket.apk"), "Non précisée");
 });

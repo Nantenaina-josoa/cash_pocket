@@ -38,7 +38,7 @@ export function detectPlatform(ua = "") {
 }
 export function detectArchitecture(filename = "") {
   if (/arm64|aarch64|apple[-_ ]?silicon/i.test(filename)) return "ARM64";
-  if (/armeabi|armv7/i.test(filename)) return "ARMv7";
+  if (/armeabi|armv7|armhf|arm32/i.test(filename)) return "ARMv7";
   if (/x86_64|x64|amd64|intel/i.test(filename)) return "x64";
   if (/(^|[._-])(x86|i386|i686|ia32)([._-]|$)/i.test(filename)) return "x86";
   if (/universal/i.test(filename)) return "Universal";
