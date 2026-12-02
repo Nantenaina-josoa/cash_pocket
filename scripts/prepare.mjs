@@ -20,6 +20,7 @@ async function hash(path) {
   return h.digest("hex");
 }
 const files = [];
+const blockedFiles = [];
 for (const p of platforms) {
   const dir = absolute(`public/downloads/${p.id}/`);
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort(
@@ -31,6 +32,12 @@ for (const p of platforms) {
     const path = join(fileURLToPath(dir), entry.name);
     const size = (await stat(path)).size;
     if (!size) throw Error(`Installateur vide : ${entry.name}`);
+    // A Git LFS pointer is metadata, not an installable binary.
+    if (size <= 1024 && (await readFile(path, "utf8")).startsWith("version https://git-lfs.github.com/spec/v1")) {
+      blockedFiles.push({ platform: p.id, name: entry.name });
+      console.warn(`Installateur Git LFS non récupéré : ${entry.name}`);
+      continue;
+    }
     files.push({
       platform: p.id,
       name: entry.name,
@@ -58,7 +65,7 @@ for (const p of ["desktop", "tablet", "android"]) {
 }
 await writeFile(
   absolute("src/data/generated.json"),
-  JSON.stringify({ files, screenshots }, null, 2) + "\n",
+  JSON.stringify({ files, screenshots, blockedFiles }, null, 2) + "\n",
 );
 console.log(
   `CashPocket : ${files.length} installateur(s), ${screenshots.length} capture(s).`,

@@ -38,11 +38,19 @@ test("Le manifeste indexe uniquement les fichiers présents et calcule SHA-256",
       join(dir, "public", "screenshots", "desktop", "test.png"),
       content,
     );
+    await writeFile(
+      join(dir, "public", "downloads", "android", "pointer.apk"),
+      "version https://git-lfs.github.com/spec/v1\noid sha256:" +
+        "a".repeat(64) + "\nsize 189864817\n",
+    );
     execFileSync(process.execPath, [join(dir, "scripts", "prepare.mjs")]);
     const data = JSON.parse(
       await readFile(join(dir, "src", "data", "generated.json"), "utf8"),
     );
     assert.equal(data.files.length, 1);
+    assert.deepEqual(data.blockedFiles, [
+      { platform: "android", name: "pointer.apk" },
+    ]);
     assert.equal(data.files[0].url, "/downloads/windows/Test%20x64.exe");
     assert.equal(
       data.files[0].sha256,
