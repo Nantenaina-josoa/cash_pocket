@@ -1,6 +1,6 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body {
-    --bg: #171f18;
+    --bg: #222;
     --surface: #202c22;
     --soft: #1b261c;
     --ink: #eff5ed;
@@ -10,12 +10,12 @@
     --accent-soft: #293e24;
     --primary: #176b0d;
     --shadow: 0 18px 45px #0005;
-    --header: #171f18f5;
+    --header: #222222f5;
   }
 }
 
 :root[data-theme="dark"] body {
-  --bg: #171f18;
+  --bg: #222;
   --surface: #202c22;
   --soft: #1b261c;
   --ink: #eff5ed;
@@ -25,7 +25,7 @@
   --accent-soft: #293e24;
   --primary: #176b0d;
   --shadow: 0 18px 45px #0005;
-  --header: #171f18f5;
+  --header: #222222f5;
 }
 
 body .hero {
