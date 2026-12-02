@@ -2,8 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Download, Search, ShieldCheck, Copy, Check, Info } from "lucide-react";
 import { platforms, detectPlatform, formatSize } from "@/lib/platform.mjs";
-import generated from "@/data/generated.json";
-import { asset } from "@/lib/paths";
+import { useRelease, releasesUrl } from "@/lib/use-release";
 import PlatformIcon from "./PlatformIcon";
 const noop = () => () => {};
 
@@ -96,7 +95,7 @@ function AndroidChoices({ files }) {
               <strong>{title}</strong>
               <span className="badge">
                 <span className={available ? "status-dot" : "status-dot pending"} />
-                {available ? "Disponible" : "Non disponible"}
+                {available ? "Disponible" : "Non annoncé"}
               </span>
             </div>
             <p className="muted text-xs mt-1">{description}</p>
@@ -104,7 +103,7 @@ function AndroidChoices({ files }) {
         );
       })}
       <p className="muted text-xs sm:col-span-2">
-        Choisissez selon le système de votre téléphone, pas seulement son processeur ou sa version Android.
+        Architecture annoncée par le nom du fichier publié. Choisissez selon le système de votre téléphone, pas seulement son processeur ou sa version Android.
       </p>
     </div>
   );
@@ -128,8 +127,9 @@ function FileRow({ file }) {
           <span>.{file.format}</span>
           <span>{fileArchitecture(file)}</span>
           <span>{formatSize(file.size)}</span>
+          {file.downloadCount !== null && <span>{file.downloadCount.toLocaleString("fr-FR")} téléchargements</span>}
         </div>
-        <details className="hash">
+        {file.sha256 && <details className="hash">
           <summary>
             <ShieldCheck size={15} /> SHA-256
           </summary>
@@ -147,12 +147,11 @@ function FileRow({ file }) {
           <span aria-live="polite" className="text-xs">
             {status}
           </span>
-        </details>
+        </details>}
       </div>
       <a
         className="button primary small"
-        href={asset(file.url)}
-        download={file.name}
+        href={file.url}
       >
         <Download size={17} /> Télécharger
       </a>
@@ -160,6 +159,7 @@ function FileRow({ file }) {
   );
 }
 export default function DownloadList() {
+  const catalog = useRelease();
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const suggested = useSyncExternalStore(
@@ -172,6 +172,14 @@ export default function DownloadList() {
   const suggestion = platforms.find((p) => p.id === suggested);
   return (
     <>
+      <div className="notice mb-4" role="status">
+        <ShieldCheck size={20} />
+        <div>
+          <b>{catalog.version ? `Version ${catalog.version}` : "Publications officielles"}</b>
+          <p>Les fichiers sont hébergés sur GitHub Releases.</p>
+        </div>
+        <a className="button secondary small" href={releasesUrl}>Toutes les versions</a>
+      </div>
       <div className="download-tools">
         <div className="segmented" aria-label="Filtrer par système">
           {[["all", "Tous"], ...platforms.map((p) => [p.id, p.name])].map(
@@ -213,18 +221,23 @@ export default function DownloadList() {
           </button>
         </div>
       )}
-      {!generated.files.length && (
+      {catalog.loading ? (
+        <div className="notice" role="status"><Info size={20} /><p>Chargement des publications…</p></div>
+      ) : catalog.error ? (
+        <div className="notice" role="status">
+          <Info size={20} />
+          <p>Le catalogue GitHub est momentanément inaccessible.</p>
+          <a className="text-action" href={releasesUrl}>Accéder aux publications</a>
+        </div>
+      ) : !catalog.files.length && (
         <div className="notice">
           <Info size={20} />
-          <p>
-            Les installateurs officiels ne sont pas encore publiés. Les
-            téléchargements s’activeront automatiquement dès leur ajout.
-          </p>
+          <p>Aucun installateur stable n’est encore publié sur GitHub Releases.</p>
         </div>
       )}
       <div className="grid gap-5 mt-7">
         {shown.map((p) => {
-          const all = generated.files.filter((f) => f.platform === p.id);
+          const all = catalog.files.filter((f) => f.platform === p.id);
           const files = all.filter((f) =>
             `${f.name} ${fileArchitecture(f)} ${f.format}`
               .toLowerCase()
@@ -248,12 +261,6 @@ export default function DownloadList() {
               </div>
               <SystemRequirements platform={p.id} />
               {p.id === "android" && <AndroidChoices files={all} />}
-              {generated.blockedFiles?.some((f) => f.platform === p.id) && (
-                <div className="notice mb-4">
-                  <Info size={20} />
-                  <p>Un installateur est temporairement indisponible : le fichier est incomplet ou son format n’a pas pu être vérifié.</p>
-                </div>
-              )}
               {files.length ? (
                 files.map((f) => <FileRow key={f.url} file={f} />)
               ) : (
@@ -261,7 +268,7 @@ export default function DownloadList() {
                   <span>
                     {all.length
                       ? "Aucun résultat pour cette recherche."
-                      : "Aucun installateur publié pour le moment."}
+                      : catalog.loading ? "Chargement…" : catalog.error ? "Consultez les publications GitHub." : "Aucun installateur publié pour le moment."}
                   </span>
                   <button
                     type="button"

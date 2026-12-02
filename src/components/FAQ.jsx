@@ -4,11 +4,11 @@ import SectionTitle from "./SectionTitle";
 const questions = [
   [
     "Où sont hébergés les installateurs ?",
-    "Les fichiers disponibles sont servis directement depuis ce site. Aucune redirection vers GitHub Releases n’est nécessaire.",
+    "Les installateurs officiels sont hébergés sur GitHub Releases. Le bouton Télécharger ouvre directement le fichier publié, sans compte GitHub.",
   ],
   [
     "Pourquoi un téléchargement est-il indisponible ?",
-    "Le fichier correspondant n’a pas encore été ajouté au site. Aucun lien fictif n’est proposé.",
+    "Le fichier correspondant n’a pas encore été publié dans la dernière version stable. Aucun lien fictif n’est proposé.",
   ],
   [
     "Comment choisir le bon format ?",
@@ -16,7 +16,7 @@ const questions = [
   ],
   [
     "Comment vérifier un fichier téléchargé ?",
-    "Comparez son empreinte SHA-256 avec celle indiquée sur la page de téléchargement.",
+    "Comparez son empreinte SHA-256 avec celle indiquée sur la page de téléchargement lorsqu’elle est disponible.",
   ],
   [
     "Existe-t-il une version iOS ?",

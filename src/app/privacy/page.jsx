@@ -27,6 +27,8 @@ export default function Privacy() {
           connexion, notamment à des fins de sécurité et de fonctionnement. Les
           modalités dépendent de l’hébergeur choisi.
         </p>
+        <h2>Téléchargements GitHub</h2>
+        <p>Le navigateur interroge GitHub pour afficher les versions disponibles. GitHub reçoit les informations techniques de connexion lors de ces requêtes et des téléchargements.</p>
         <h2>Application CashPocket</h2>
         <p>
           Cette page concerne uniquement le mini-site. Elle ne décrit pas les

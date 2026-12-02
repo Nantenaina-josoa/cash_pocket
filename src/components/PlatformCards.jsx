@@ -1,10 +1,12 @@
+"use client";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { platforms } from "@/lib/platform.mjs";
-import generated from "@/data/generated.json";
+import { useRelease } from "@/lib/use-release";
 import PlatformIcon from "./PlatformIcon";
 import SectionTitle from "./SectionTitle";
 export default function PlatformCards() {
+  const catalog = useRelease();
   return (
     <section className="section shell" id="plateformes">
       <SectionTitle
@@ -14,7 +16,7 @@ export default function PlatformCards() {
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {platforms.map((p) => {
-          const count = generated.files.filter(
+          const count = catalog.files.filter(
             (f) => f.platform === p.id,
           ).length;
           return (
@@ -36,7 +38,7 @@ export default function PlatformCards() {
                 <span className={count ? "status-dot" : "status-dot pending"} />
                 {count
                   ? `${count} fichier(s) disponible(s)`
-                  : "En attente de publication"}
+                  : catalog.loading ? "Chargement…" : catalog.error ? "Voir les publications" : "En attente de publication"}
               </span>
             </Link>
           );

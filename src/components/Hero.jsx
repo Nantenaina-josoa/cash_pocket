@@ -39,7 +39,7 @@ export default function Hero() {
               <MonitorSmartphone size={18} /> Multi-plateforme
             </span>
             <span>
-              <ShieldCheck size={18} /> Intégrité SHA-256
+              <ShieldCheck size={18} /> Publications officielles
             </span>
           </div>
         </Reveal>
