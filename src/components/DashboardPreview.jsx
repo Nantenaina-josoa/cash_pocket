@@ -1,3 +1,5 @@
+"use client";
+import { useState } from "react";
 import {
   Wallet,
   ArrowDownLeft,
@@ -8,13 +10,23 @@ import {
   Calculator,
   PieChart,
   MoreHorizontal,
+  RotateCcw,
 } from "lucide-react";
 export default function DashboardPreview() {
+  const [replay, setReplay] = useState(0);
   return (
     <div className="preview-wrap">
       <div className="preview-caption">
         <span className="status-dot" /> Illustration de l’interface{" "}
-        <span className="ml-auto">APERÇU</span>
+        <button
+          type="button"
+          className="chart-replay ml-auto"
+          onClick={() => setReplay((value) => value + 1)}
+          aria-label="Rejouer l’animation du graphique"
+          title="Rejouer l’animation du graphique"
+        >
+          <RotateCcw size={16} /> Rejouer
+        </button>
       </div>
       <div className="dashboard" aria-hidden="true">
         <div className="dash-sidebar">
@@ -63,9 +75,9 @@ export default function DashboardPreview() {
               <b>Activité</b>
               <MoreHorizontal size={18} />
             </div>
-            <div className="bars">
+            <div className="bars" key={replay}>
               {[32, 65, 48, 88, 58, 76, 44, 92, 64, 80].map((h, i) => (
-                <div key={i} style={{ height: `${h}%` }} />
+                <div key={i} style={{ height: `${h}%`, "--bar-delay": `${i * 45}ms` }} />
               ))}
             </div>
             <div className="flex justify-between text-xs muted">
