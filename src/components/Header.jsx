@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Download } from "lucide-react";
@@ -14,6 +14,7 @@ const links = [
 ];
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef(null);
   const path = usePathname();
   const nav = links.map(([href, label]) => (
     <Link
@@ -26,7 +27,15 @@ export default function Header() {
     </Link>
   ));
   return (
-    <header className="site-header">
+    <header
+      className="site-header"
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          toggleRef.current?.focus();
+        }
+      }}
+    >
       <div className="shell header-inner">
         <Brand />
         <nav className="desktop-nav" aria-label="Navigation principale">
@@ -42,11 +51,12 @@ export default function Header() {
           </Link>
           <button
             type="button"
+            ref={toggleRef}
             className="icon-button menu-toggle"
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            onClick={() => setOpen(!open)}
+            onClick={() => setOpen((value) => !value)}
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
