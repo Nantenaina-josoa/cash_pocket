@@ -208,3 +208,9 @@ Tests automatiques inclus : détection des systèmes, architecture, tailles, gé
 - Lucide : https://lucide.dev/guide/packages/lucide-react
 - Motion : https://motion.dev/docs/react
 - GitHub Pages : https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+
+## 11. Publication Android 32 bits et 64 bits
+
+Dans le dépôt source `CashPocket` (distinct de ce site), ouvrir Actions → Cash Pocket - Android APK → Run workflow, branche main. Choisir `mode: release` et `architecture: armv7` pour ARM 32 bits, puis relancer avec `architecture: aarch64` pour ARM 64 bits. Utiliser la même clé de signature de production. Récupérer les APK des deux artefacts, tester sur les appareils cibles et les déposer dans `public/downloads/android/` (noms explicites : Cash-Pocket-2.9.1-armv7-release.apk et Cash-Pocket-2.9.1-aarch64-release.apk). Ne conserver l'ancien APK que si son utilité et sa compatibilité sont vérifiées. Le catalogue examine les bibliothèques natives contenues dans l'APK pour indiquer les ABI ARM/x86, sans se fier au nom. Ce contrôle ne remplace pas la vérification des signatures ou un essai d'installation.
+
+Pour Netlify, configurer dans l'interface du projet les variables `GIT_LFS_ENABLED=true` et `GIT_LFS_FETCH_INCLUDE=*.apk,*.dmg` (ou ajouter ces extensions à la liste existante). Redéployer et vérifier les tailles et SHA-256 des fichiers servis. Le site ne propose pas de téléchargement pour un pointeur Git LFS ou un APK dont le répertoire ZIP ne peut pas être analysé. Les limites d'hébergement doivent être respectées.

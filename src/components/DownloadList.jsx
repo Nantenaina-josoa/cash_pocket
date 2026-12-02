@@ -9,88 +9,107 @@ const noop = () => () => {};
 
 const requirements = {
   windows: {
-    rows: [
-      ["Système conseillé (minimum)", "Windows 10 64 bits"],
-      ["Système recommandé", "Windows 11 64 bits"],
-      ["Version maximale", "Non confirmée"],
-      ["RAM (minimum / recommandée)", "4 Go / 8 Go ou plus"],
-      ["Stockage libre (minimum / recommandé)", "500 Mo / 1 Go ou plus"],
-      ["Processeur", "Double cœur / quatre cœurs recommandés"],
-      ["Architecture des fichiers publiés", "x64 (Intel ou AMD 64 bits)"],
-      ["Prérequis", "Microsoft Edge WebView2 à jour"],
-    ],
-    advice: "Choisissez EXE ou MSI selon votre préférence. Les deux formats ne nécessitent pas d'installation simultanée.",
+    system: "Windows 10 / 11",
+    ram: "8 Go",
+    storage: "1 Go",
+    details: "Minimum conseillé : 4 Go de RAM et 500 Mo libres. Les installateurs actuels sont x64.",
   },
   macos: {
-    rows: [
-      ["Système conseillé (minimum)", "macOS 12 Monterey"],
-      ["Système recommandé", "macOS 14 ou plus récent"],
-      ["Version maximale", "Non confirmée"],
-      ["RAM (minimum / recommandée)", "4 Go / 8 Go ou plus"],
-      ["Stockage libre (minimum / recommandé)", "500 Mo / 1 Go ou plus"],
-      ["Processeur", "Intel 64 bits / Apple Silicon recommandé"],
-      ["Architecture annoncée du DMG", "Universal (Intel et Apple Silicon, à vérifier)"],
-      ["Prérequis", "WKWebView fourni par macOS"],
-    ],
-    advice: "Vérifiez votre modèle dans À propos de ce Mac et utilisez un installateur dont la signature est vérifiée.",
+    system: "macOS 14+",
+    ram: "8 Go",
+    storage: "1 Go",
+    details: "Minimum conseillé : macOS 12, 4 Go de RAM et 500 Mo libres. Vérifiez Intel ou Apple Silicon selon le fichier.",
   },
   linux: {
-    rows: [
-      ["Système conseillé (minimum)", "Ubuntu 22.04 ou Debian 12, ou distribution compatible"],
-      ["Système recommandé", "Ubuntu 24.04 LTS ou distribution compatible à jour"],
-      ["Version maximale", "Non confirmée ; dépend de la distribution"],
-      ["RAM (minimum / recommandée)", "2 Go / 4 Go ou plus"],
-      ["Stockage libre (minimum / recommandé)", "500 Mo / 1 Go ou plus"],
-      ["Processeur", "Double cœur / quatre cœurs recommandés"],
-      ["Architecture des fichiers publiés", "x86_64 (amd64)"],
-      ["Prérequis", "WebKitGTK 4.1 et bibliothèques système compatibles"],
-    ],
-    advice: "Utilisez DEB sur Ubuntu/Debian ou RPM sur une distribution compatible. Les dépendances exactes du paquet peuvent imposer une version plus récente.",
+    system: "Ubuntu 24.04 LTS",
+    ram: "4 Go",
+    storage: "1 Go",
+    details: "Minimum conseillé : Ubuntu 22.04 ou Debian 12, 2 Go de RAM et 500 Mo libres. Choisissez DEB ou RPM selon votre distribution.",
   },
   android: {
-    rows: [
-      ["Version Android minimale théorique", "Android 7.0 (API 24, base Tauri 2)"],
-      ["Version Android recommandée", "Android 10 ou supérieur, sous réserve de compatibilité"],
-      ["Version Android maximale", "Non confirmée ; aucun plafond déclaré dans les sources"],
-      ["RAM (minimum / recommandée)", "2 Go / 4 Go ou plus"],
-      ["Stockage libre (minimum / recommandé)", "500 Mo / 1 Go ou plus"],
-      ["Processeur", "ARM ; 64 bits conseillé"],
-      ["Architecture de l'APK publié", "Non vérifiée (ARM32 / ARM64 à contrôler)"],
-      ["Prérequis", "Android System WebView à jour"],
-      ["Caméra et biométrie", "Facultatives, selon les fonctions utilisées"],
-    ],
-    advice: "Android 13 ne garantit pas à lui seul la compatibilité. En cas de refus d'installation, vérifiez le téléchargement complet, l'architecture et la signature de l'APK. Sauvegardez vos données avant toute désinstallation et contactez l'assistance si le problème persiste.",
+    system: "Android 10+",
+    ram: "4 Go",
+    storage: "1 Go",
+    details: "Minimum théorique : Android 7 (API 24), 2 Go de RAM et 500 Mo libres conseillés. Version Android maximale non confirmée. La compatibilité Android 13 doit encore être testée.",
   },
 };
 
 function SystemRequirements({ platform }) {
   const info = requirements[platform];
   return (
-    <div className="rounded-xl border border-current/10 p-4 mb-4">
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <Info size={18} aria-hidden="true" />
-        <h3 className="font-semibold">Configuration système</h3>
-        <span className="badge">À titre indicatif</span>
-      </div>
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
-        {info.rows.map(([label, value]) => (
-          <div key={label} className="min-w-0">
-            <dt className="muted">{label}</dt>
-            <dd className="font-medium break-words">{value}</dd>
+    <div className="my-4">
+      <p className="muted text-xs font-semibold mb-2">
+        Configuration recommandée · indicative
+      </p>
+      <dl className="grid grid-cols-3 gap-2">
+        {[
+          ["Système", info.system],
+          ["RAM", info.ram],
+          ["Espace libre", info.storage],
+        ].map(([label, value]) => (
+          <div key={label} className="min-w-0 rounded-xl border border-current/10 p-2 sm:p-3">
+            <dt className="muted text-xs">{label}</dt>
+            <dd className="font-semibold text-sm sm:text-base break-words mt-1">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="muted text-sm mt-3">
-        {info.advice}
-      </p>
-      <p className="muted text-xs mt-2">
-        Les valeurs de RAM et de stockage sont des estimations, pas des limites
-        imposées ni des résultats de tests. La compatibilité exacte dépend de
-        l’installateur et de l’appareil.
+      <details className="hash">
+        <summary>Configuration minimale et compatibilité</summary>
+        <p className="muted mt-2">{info.details} Ces valeurs ne sont pas des résultats de tests.</p>
+      </details>
+    </div>
+  );
+}
+
+const architectureLabels = {
+  ARM64: "ARM64 · 64 bits",
+  ARMv7: "ARMv7 · 32 bits",
+  x64: "x64 · 64 bits",
+  x86: "x86 · 32 bits",
+  Universal: "Universal",
+  "Non précisée": "Architecture non vérifiée",
+};
+
+function fileArchitecture(file) {
+  if (file.platform === "android" && file.abis?.length) {
+    return file.abis.map((abi) => ({
+      "arm64-v8a": "ARM64 · 64 bits",
+      "armeabi-v7a": "ARMv7 · 32 bits",
+      x86_64: "x86_64 · 64 bits",
+      x86: "x86 · 32 bits",
+    })[abi] || abi).join(" / ");
+  }
+  return architectureLabels[file.architecture] || file.architecture;
+}
+
+function AndroidChoices({ files }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+      {[
+        ["arm64-v8a", "ARM 64 bits", "La majorité des smartphones récents"],
+        ["armeabi-v7a", "ARM 32 bits", "Appareils avec Android 32 bits"],
+      ].map(([abi, title, description]) => {
+        const available = files.some((f) => f.abis?.includes(abi));
+        return (
+          <div key={abi} className="rounded-xl border border-current/10 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <strong>{title}</strong>
+              <span className="badge">
+                <span className={available ? "status-dot" : "status-dot pending"} />
+                {available ? "Disponible" : "Non disponible"}
+              </span>
+            </div>
+            <p className="muted text-xs mt-1">{description}</p>
+          </div>
+        );
+      })}
+      <p className="muted text-xs sm:col-span-2">
+        Choisissez selon le système de votre téléphone, pas seulement son processeur ou sa version Android.
       </p>
     </div>
   );
 }
+
 function FileRow({ file }) {
   const [status, setStatus] = useState("");
   async function copy() {
@@ -107,7 +126,7 @@ function FileRow({ file }) {
         <strong className="break-all">{file.name}</strong>
         <div className="file-meta">
           <span>.{file.format}</span>
-          <span>{file.architecture}</span>
+          <span>{fileArchitecture(file)}</span>
           <span>{formatSize(file.size)}</span>
         </div>
         <details className="hash">
@@ -207,7 +226,7 @@ export default function DownloadList() {
         {shown.map((p) => {
           const all = generated.files.filter((f) => f.platform === p.id);
           const files = all.filter((f) =>
-            `${f.name} ${f.architecture} ${f.format}`
+            `${f.name} ${fileArchitecture(f)} ${f.format}`
               .toLowerCase()
               .includes(term),
           );
@@ -228,10 +247,11 @@ export default function DownloadList() {
                 )}
               </div>
               <SystemRequirements platform={p.id} />
+              {p.id === "android" && <AndroidChoices files={all} />}
               {generated.blockedFiles?.some((f) => f.platform === p.id) && (
                 <div className="notice mb-4">
                   <Info size={20} />
-                  <p>Un installateur est temporairement indisponible : le fichier complet doit être récupéré par le serveur de publication.</p>
+                  <p>Un installateur est temporairement indisponible : le fichier est incomplet ou son format n’a pas pu être vérifié.</p>
                 </div>
               )}
               {files.length ? (

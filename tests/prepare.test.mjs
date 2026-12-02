@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { inspectApk } from "../scripts/inspect-apk.mjs";
 test("Le manifeste indexe uniquement les fichiers présents et calcule SHA-256", async () => {
   const dir = await mkdtemp(join(tmpdir(), "cashpocket-test-"));
   try {
@@ -67,6 +68,34 @@ test("Le manifeste indexe uniquement les fichiers présents et calcule SHA-256",
         stdio: "pipe",
       }),
     );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// Minimal directory fixture: tests ABI discovery, not installability or signatures.
+test("Détection des ABI APK à partir du contenu ZIP, et non du nom", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "cashpocket-apk-"));
+  try {
+    const path = join(dir, "misleading-x64.apk");
+    const entries = ["AndroidManifest.xml", "lib/armeabi-v7a/libcash_pocket_lib.so", "lib/arm64-v8a/libcash_pocket_lib.so"];
+    const records = entries.map((name) => {
+      const bytes = Buffer.from(name);
+      const header = Buffer.alloc(46);
+      header.writeUInt32LE(0x02014b50);
+      header.writeUInt16LE(bytes.length, 28);
+      return Buffer.concat([header, bytes]);
+    });
+    const central = Buffer.concat(records);
+    const end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50);
+    end.writeUInt16LE(records.length, 8);
+    end.writeUInt16LE(records.length, 10);
+    end.writeUInt32LE(central.length, 12);
+    await writeFile(path, Buffer.concat([central, end]));
+    assert.deepEqual(await inspectApk(path), ["arm64-v8a", "armeabi-v7a"]);
+    await writeFile(path, "not an APK");
+    await assert.rejects(inspectApk(path));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

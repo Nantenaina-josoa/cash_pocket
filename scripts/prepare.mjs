@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { platforms, detectArchitecture } from "../src/lib/platform.mjs";
+import { inspectApk } from "./inspect-apk.mjs";
 const root = new URL("../", import.meta.url);
 const absolute = (p) => new URL(p, root);
 const site = JSON.parse(await readFile(absolute("src/data/site.json"), "utf8"));
@@ -38,11 +39,24 @@ for (const p of platforms) {
       console.warn(`Installateur Git LFS non récupéré : ${entry.name}`);
       continue;
     }
+    let abis;
+    if (p.id === "android") {
+      try {
+        abis = await inspectApk(path);
+      } catch (error) {
+        blockedFiles.push({ platform: p.id, name: entry.name });
+        console.warn(`APK non indexé : ${entry.name} (${error.message})`);
+        continue;
+      }
+    }
     files.push({
       platform: p.id,
       name: entry.name,
       format: ext,
-      architecture: detectArchitecture(entry.name),
+      architecture: abis ? (abis.length > 1 ? "Multi-architecture" : ({
+        "arm64-v8a": "ARM64", "armeabi-v7a": "ARMv7", x86_64: "x64", x86: "x86",
+      })[abis[0]]) : detectArchitecture(entry.name),
+      ...(abis ? { abis } : {}),
       size,
       sha256: await hash(path),
       url: `/downloads/${p.id}/${encodeURIComponent(entry.name)}`,
